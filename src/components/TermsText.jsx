@@ -1,6 +1,6 @@
 const OPERATOR = 'Victor (FUTA Nav)'
 const CONTACT = 'vicshelby804@gmail.com'
-const UPDATED = '25 November 2026'
+const UPDATED = '29 November 2026'
 
 function Part({ children }) {
   return <h3 className="mt-6 text-sm font-semibold text-white first:mt-0">{children}</h3>
@@ -177,6 +177,7 @@ export default function TermsText() {
           'Cloudinary, which stores and delivers event flyer images. It receives the image and your IP address. We resize your flyer in your browser before it is uploaded.',
           'A privacy-focused analytics service, which counts visits to the app.',
           'Map, routing and search services such as OpenStreetMap routing and search, OpenFreeMap and Esri satellite imagery. These receive the coordinates or search text needed to give you a route, a place or a map tile, together with your IP address.',
+          'Google Maps, only if you tap the Open in Google Maps button. The link sends the start and end coordinates of your route to Google, which handles them under its own privacy policy.',
           'Authorities, only where the law requires us to share data.',
         ]}
       />

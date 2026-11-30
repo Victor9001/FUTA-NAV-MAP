@@ -637,6 +637,9 @@ export default function MapView({
           destination: dest.name || 'Selected destination',
           duration: route.duration,
           distance: route.distance,
+          from: { lat: userLoc.lat, lng: userLoc.lng },
+          to: { lat: dest.lat, lng: dest.lng },
+          suspicious: route.distance > metersBetween(userLoc, dest) * 3 + 500,
         })
 
         const geojson = {
@@ -1289,6 +1292,21 @@ export default function MapView({
             </div>
           </div>
 
+          {routeInfo.suspicious && (
+            <p className="mt-2 text-[11px] leading-snug text-amber-300">
+              This route looks much longer than the distance between the two points. The map may be missing a street. Check it in Google Maps.
+            </p>
+          )}
+          {routeInfo.from && routeInfo.to && (
+            <a
+              href={'https://www.google.com/maps/dir/?api=1&origin=' + routeInfo.from.lat + '%2C' + routeInfo.from.lng + '&destination=' + routeInfo.to.lat + '%2C' + routeInfo.to.lng + '&travelmode=walking'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 block rounded-lg bg-futa-400/20 py-2 text-center text-xs font-medium text-futa-400"
+            >
+              Open in Google Maps
+            </a>
+          )}
           <p className="mt-2 text-[10px] text-white/40">
             Estimates only · Routing by OpenStreetMap contributors
           </p>
