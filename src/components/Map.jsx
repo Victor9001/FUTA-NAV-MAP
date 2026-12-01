@@ -594,7 +594,7 @@ export default function MapView({
 
         // The routed-foot server uses its configured pedestrian graph.
         // "driving" is the OSRM-compatible profile name on this endpoint.
-        const entryPt = northGateEntry(userLoc, dest)
+        const entryPt = null
         const startPt = entryPt || userLoc
         const entryMeters = entryPt ? metersBetween(userLoc, entryPt) : 0
         const url =
