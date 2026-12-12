@@ -13,7 +13,7 @@ function toBlob(canvas) {
   })
 }
 
-export async function uploadEventImage(file) {
+async function uploadTo(file, preset) {
   if (!file) throw new Error('nofile')
   if (file.type && file.type.indexOf('image/') !== 0) throw new Error('type')
   if (file.size > MAX_INPUT_BYTES) throw new Error('big')
@@ -36,7 +36,7 @@ export async function uploadEventImage(file) {
 
   const body = new FormData()
   body.append('file', blob)
-  body.append('upload_preset', PRESET)
+  body.append('upload_preset', preset)
 
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(), 30000)
@@ -65,4 +65,11 @@ export async function checkPhoto(file) {
   } catch (e) {
     return 'type'
   }
+}
+export function uploadEventImage(file) {
+  return uploadTo(file, PRESET)
+}
+
+export function uploadPlaceImage(file) {
+  return uploadTo(file, 'futanav_places')
 }
