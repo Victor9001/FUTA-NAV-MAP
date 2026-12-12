@@ -55,3 +55,14 @@ export async function uploadEventImage(file) {
     clearTimeout(timer)
   }
 }
+export async function checkPhoto(file) {
+  if (!file) return null
+  if (file.size > MAX_INPUT_BYTES) return 'big'
+  try {
+    const b = await createImageBitmap(file)
+    if (b.close) b.close()
+    return null
+  } catch (e) {
+    return 'type'
+  }
+}

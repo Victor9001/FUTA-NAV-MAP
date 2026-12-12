@@ -17,7 +17,7 @@ import {
 import { db } from '../firestore'
 import { useAuth } from '../context/AuthContext'
 import { withTimeout } from '../utils/withTimeout'
-import { uploadEventImage } from '../utils/uploadImage'
+import { uploadEventImage, checkPhoto } from '../utils/uploadImage'
 
 const MapPicker = lazy(() => import('../components/MapPicker'))
 
@@ -138,8 +138,28 @@ export default function Events() {
   const [pin, setPin] = useState(null)
   const [pickerKey, setPickerKey] = useState(0)
   const [photo, setPhoto] = useState(null)
+const [photoMsg, setPhotoMsg] = useState('')
+const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState('')
-  const [saving, setSaving] = useState(false)
+  
+
+async function pickPhoto(file, input) {
+  setPhotoMsg('')
+  if (!file) {
+    setPhoto(null)
+    return
+  }
+  const bad = await checkPhoto(file)
+  if (bad) {
+    setPhoto(null)
+    if (input) input.value = ''
+    setPhotoMsg(bad === 'big'
+      ? 'That photo is over 10 MB. Pick a smaller one.'
+      : 'Your phone cannot read that photo. Take a screenshot of it and pick the screenshot instead.')
+    return
+  }
+  setPhoto(file)
+}
 
   const load = useCallback(async () => {
     setStatus('loading')
@@ -351,12 +371,13 @@ export default function Events() {
               </Suspense>
               <label className="text-sm text-white/70">
                 Photo (optional)
+{photoMsg && <span role="alert" className="mt-1 block text-sm text-amber-400">{photoMsg}</span>}
                 <input
                   key={pickerKey}
                   type="file"
                   accept="image/*"
                   className="mt-1 block w-full text-sm text-white/70"
-                  onChange={(e) => setPhoto(e.target.files && e.target.files[0] ? e.target.files[0] : null)}
+                  onChange={(e) => pickPhoto(e.target.files && e.target.files[0] ? e.target.files[0] : null, e.target)}
                 />
               </label>
               <label className="text-sm text-white/70">
