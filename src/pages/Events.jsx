@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { Plus, X } from 'lucide-react'
 import {
   addDoc,
@@ -17,6 +17,7 @@ import {
 import { db } from '../firestore'
 import { useAuth } from '../context/AuthContext'
 import { withTimeout } from '../utils/withTimeout'
+import ShareButton from '../components/ShareButton'
 import { uploadEventImage, checkPhoto } from '../utils/uploadImage'
 
 const MapPicker = lazy(() => import('../components/MapPicker'))
@@ -54,7 +55,7 @@ function toList(snap) {
   return snap.docs.map((d) => Object.assign({ id: d.id }, d.data()))
 }
 
-function EventCard({ ev, isAdmin, onApprove, onReject, onDelete, note }) {
+export function EventCard({ ev, isAdmin, onApprove, onReject, onDelete, note }) {
   return (
     <li className="space-y-3 border-y border-white/10 py-4">
       <div className="flex items-start justify-between gap-3">
@@ -82,10 +83,17 @@ function EventCard({ ev, isAdmin, onApprove, onReject, onDelete, note }) {
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <Link
           to={'/?lat=' + ev.lat + '&lng=' + ev.lng}
-          className="block w-full rounded-lg bg-futa-400 py-2.5 text-center text-sm font-medium text-ink"
+          className="block min-w-0 flex-1 rounded-lg bg-futa-400 py-2.5 text-center text-sm font-medium text-ink"
         >
           Get directions
         </Link>
+        {ev.status === 'approved' && (
+          <ShareButton
+            path={'/e/' + ev.id}
+            title={ev.title}
+            text={ev.title + ' - ' + fmtWhen(ev.startsAt)}
+          />
+        )}
         {onApprove && (
           <button
             type="button"
@@ -123,7 +131,7 @@ function EventCard({ ev, isAdmin, onApprove, onReject, onDelete, note }) {
 
 const createdMs = (ev) => (ev.createdAt && ev.createdAt.toMillis ? ev.createdAt.toMillis() : 0)
 
-export default function Events() {
+function EventsTab() {
   const { currentUser, loading: authLoading } = useAuth()
   const uid = currentUser ? currentUser.uid : null
   const isAdmin = Boolean(ADMIN_UID) && uid === ADMIN_UID
@@ -478,6 +486,52 @@ async function pickPhoto(file, input) {
               ))}
           </ul>
         </section>
+      )}
+    </div>
+  )
+}
+
+const PlacesTab = lazy(() => import('../components/PlacesTab'))
+
+export default function Events() {
+  const [params, setParams] = useSearchParams()
+  const tab = params.get('tab') === 'places' ? 'places' : 'events'
+
+  function go(next) {
+    setParams(next === 'places' ? { tab: 'places' } : {}, { replace: true })
+  }
+
+  const base = 'flex-1 border-b-2 py-3 text-center text-sm font-medium'
+  const on = ' border-futa-400 text-white'
+  const off = ' border-white/10 text-white/50'
+
+  return (
+    <div>
+      <div className="mx-auto flex max-w-2xl px-6 pt-4">
+        <button
+          type="button"
+          aria-current={tab === 'events' ? 'page' : undefined}
+          onClick={() => go('events')}
+          className={base + (tab === 'events' ? on : off)}
+        >
+          Events
+        </button>
+        <button
+          type="button"
+          aria-current={tab === 'places' ? 'page' : undefined}
+          onClick={() => go('places')}
+          className={base + (tab === 'places' ? on : off)}
+        >
+          Places
+        </button>
+      </div>
+      <div className={tab === 'events' ? '' : 'hidden'}>
+        <EventsTab />
+      </div>
+      {tab === 'places' && (
+        <Suspense fallback={null}>
+          <PlacesTab />
+        </Suspense>
       )}
     </div>
   )

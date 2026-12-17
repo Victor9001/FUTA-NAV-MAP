@@ -161,7 +161,7 @@ export default function Suggest() {
             }}
           />
         </Suspense>
-        {status === 'error' && <p className="text-xs text-red-400">Something went wrong” try again.</p>}
+        {status === 'error' && <p className="text-xs text-red-400">Something went wrong, try again.</p>}
         {status === 'timeout' && <p className="text-xs text-red-400">No connection. It may still send when you're back online, so check before resubmitting.</p>}
         <button
           type="submit"

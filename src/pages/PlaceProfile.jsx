@@ -1,0 +1,339 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { ArrowLeft, BadgeCheck, Calendar, Clock, MapPin, Navigation, Phone } from 'lucide-react'
+import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from 'firebase/firestore'
+import { db } from '../firestore'
+import { withTimeout } from '../utils/withTimeout'
+import PostCard from '../components/PostCard'
+import ProfileMenu from '../components/ProfileMenu'
+import ShareButton from '../components/ShareButton'
+import ProfileEditor from '../components/ProfileEditor'
+import { useAuth } from '../context/AuthContext'
+import { menuTitle } from '../data/postTemplates'
+
+const CAT = {
+  church: 'Church',
+  mosque: 'Mosque',
+  restaurant: 'Restaurant',
+  hotel: 'Hotel',
+  resort: 'Resort',
+  shop: 'Shop',
+  other: 'Place',
+}
+
+const ROUND =
+  'flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white/80'
+
+function ms(ts) {
+  try {
+    return ts.toMillis()
+  } catch (e) {
+    return 0
+  }
+}
+
+function joined(ts) {
+  try {
+    return ts.toDate().toLocaleDateString('en-NG', { month: 'long', year: 'numeric' })
+  } catch (e) {
+    return ''
+  }
+}
+
+function Banner({ url }) {
+  if (url) return <img src={url} alt="" className="h-full w-full object-cover" />
+  return (
+    <svg aria-hidden="true" className="h-full w-full text-futa-400/30">
+      <defs>
+        <pattern id="adire-banner" width="24" height="12" patternUnits="userSpaceOnUse">
+          <path
+            d="M0 6 L6 0 L12 6 L6 12 Z M12 6 L18 0 L24 6 L18 12 Z"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1"
+          />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#adire-banner)" />
+    </svg>
+  )
+}
+
+export default function PlaceProfile() {
+  const { id } = useParams()
+  const [place, setPlace] = useState(null)
+  const [posts, setPosts] = useState([])
+  const [items, setItems] = useState([])
+  const [tab, setTab] = useState('posts')
+  const [status, setStatus] = useState('loading')
+const [editing, setEditing] = useState(false)
+const { currentUser } = useAuth()
+
+  useEffect(() => {
+    let alive = true
+    async function run() {
+      setStatus('loading')
+      setPosts([])
+      setItems([])
+      setTab('posts')
+      try {
+        const snap = await withTimeout(getDoc(doc(db, 'places', id)))
+        if (!alive) return
+        if (!snap.exists()) {
+          setStatus('missing')
+          return
+        }
+        setPlace({ id: snap.id, ...snap.data() })
+        setStatus('ready')
+        try {
+          const ps = await withTimeout(
+            getDocs(
+              query(
+                collection(db, 'placePosts'),
+                where('placeId', '==', id),
+                where('status', '==', 'approved'),
+                limit(50)
+              )
+            )
+          )
+          if (!alive) return
+          const list = ps.docs.map((d) => ({ id: d.id, ...d.data() }))
+          list.sort((a, b) => ms(b.createdAt) - ms(a.createdAt))
+          setPosts(list)
+        } catch (err) {
+          console.error('Place posts load failed:', err)
+        }
+        try {
+          const mn = await withTimeout(
+            getDocs(
+              query(collection(db, 'places', id, 'menu'), orderBy('createdAt', 'asc'), limit(60))
+            )
+          )
+          if (!alive) return
+          setItems(mn.docs.map((d) => ({ id: d.id, ...d.data() })))
+        } catch (err) {
+          console.error('Menu load failed:', err)
+        }
+      } catch (err) {
+        if (!alive) return
+        console.error('Place load failed:', err)
+        setStatus(err && err.code === 'permission-denied' ? 'missing' : 'error')
+      }
+    }
+    run()
+    return () => {
+      alive = false
+    }
+  }, [id])
+
+  const back = (
+    <div className="px-6 pt-4">
+      <Link to="/events?tab=places" className="inline-flex items-center gap-1 text-sm text-white/60">
+        <ArrowLeft className="h-4 w-4" /> Discover
+      </Link>
+    </div>
+  )
+
+  if (status === 'loading') {
+    return (
+      <div className="mx-auto max-w-2xl">
+        {back}
+        <div role="status" aria-label="Loading" className="mt-16 flex justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/15 border-t-futa-400" />
+        </div>
+      </div>
+    )
+  }
+
+  if (status === 'missing' || status === 'error' || !place) {
+    return (
+      <div className="mx-auto max-w-2xl">
+        {back}
+        <p className="mt-10 px-6 text-sm text-white/70">
+          {status === 'error'
+            ? 'Could not load this place. Try again in a moment.'
+            : 'This place is not available.'}
+        </p>
+      </div>
+    )
+  }
+
+  const approved = place.status === 'approved'
+const isOwner = Boolean(currentUser) && currentUser.uid === place.id
+  const since = joined(place.createdAt)
+  const waText = encodeURIComponent('Hello ' + place.name + ', I found you on FUTA Nav.')
+  const tabs = [['posts', 'Posts']]
+  if (items.length > 0) tabs.push(['menu', menuTitle(place.category)])
+  tabs.push(['about', 'About'])
+
+  return (
+    <div className="mx-auto max-w-2xl pb-16">
+      {back}
+
+      <div className="mt-3 h-36 w-full overflow-hidden bg-gradient-to-br from-futa-400/20 to-black sm:rounded-lg">
+        <Banner url={place.coverUrl} />
+      </div>
+
+      <div className="flex items-start justify-between px-6">
+        <img
+          src={place.logoUrl}
+          alt=""
+          className="-mt-12 h-24 w-24 rounded-full border-4 border-black bg-black object-cover"
+        />
+        <div className="flex items-center gap-2 pt-3">
+          <Link to={'/?lat=' + place.lat + '&lng=' + place.lng} aria-label="Get directions" className={ROUND}>
+            <Navigation className="h-5 w-5" />
+          </Link>
+          {place.whatsapp && (
+            <a href={'tel:+' + place.whatsapp} aria-label="Call" className={ROUND}>
+              <Phone className="h-5 w-5" />
+            </a>
+          )}
+          {approved && (
+            <ShareButton
+              round
+              path={'/b/' + place.id}
+              title={place.name}
+              text={place.name + ' on FUTA Nav'}
+            />
+          )}
+        </div>
+      </div>
+
+      <div className="px-6">
+        <h1 className="mt-3 flex items-center gap-1.5 text-xl font-bold">
+          <span className="min-w-0">{place.name}</span>
+          {approved && (
+            <BadgeCheck aria-label="Approved by FUTA Nav" className="h-5 w-5 shrink-0 text-futa-400" />
+          )}
+        </h1>
+        <p className="text-sm text-white/50">{CAT[place.category] || 'Place'}</p>
+
+        {place.tagline && <p className="mt-3 text-[15px] leading-relaxed text-white/90">{place.tagline}</p>}
+
+        {!approved && (
+          <p role="status" className="mt-4 rounded-lg border border-amber-400/40 px-3 py-2 text-sm text-amber-400">
+            Only you can see this page until it is approved.
+          </p>
+        )}
+
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/50">
+          <span className="inline-flex items-center gap-1">
+            <MapPin className="h-4 w-4 shrink-0" />
+            {place.locationNote}
+          </span>
+          {since && (
+            <span className="inline-flex items-center gap-1">
+              <Calendar className="h-4 w-4 shrink-0" />
+              Joined {since}
+            </span>
+          )}
+        </div>
+
+        {place.whatsapp && (
+          <a
+            href={'https://wa.me/' + place.whatsapp + '?text=' + waText}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={'mt-4 block w-full rounded-full bg-futa-400 py-2.5 text-center text-sm font-semibold text-ink' + (isOwner ? ' hidden' : '')}
+          >
+            Chat on WhatsApp
+          </a>
+        )}
+      </div>
+
+      {isOwner && (
+        <div className="px-6 pt-4">
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="w-full rounded-full border border-white/30 py-2.5 text-center text-sm font-semibold"
+          >
+            Edit profile
+          </button>
+        </div>
+      )}
+      {editing && (
+        <ProfileEditor
+          place={place}
+          onClose={() => setEditing(false)}
+          onSaved={(next) => {
+            setPlace(next)
+            setEditing(false)
+          }}
+        />
+      )}
+
+      <div role="tablist" className="mt-5 flex border-b border-white/10">
+        {tabs.map((t) => (
+          <button
+            key={t[0]}
+            type="button"
+            role="tab"
+            aria-selected={tab === t[0]}
+            onClick={() => setTab(t[0])}
+            className={
+              'flex-1 border-b-2 py-3 text-center text-sm font-medium ' +
+              (tab === t[0] ? 'border-futa-400 text-white' : 'border-transparent text-white/50')
+            }
+          >
+            {t[1]}
+          </button>
+        ))}
+      </div>
+
+      <div className="px-6">
+        {tab === 'posts' && (
+          <div className="pt-2">
+            {posts.length === 0 && <p className="py-6 text-sm text-white/50">No posts yet.</p>}
+            {posts.map((p) => (
+              <div key={p.id} className="pt-4">
+                <PostCard post={p} hideHeader />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {tab === 'menu' && <ProfileMenu items={items} />}
+
+        {tab === 'about' && (
+          <div className="space-y-5 py-5">
+            {place.story ? (
+              <section>
+                <h2 className="text-base font-semibold">Our story</h2>
+                <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-white/70">{place.story}</p>
+              </section>
+            ) : (
+              <p className="text-sm text-white/50">No story yet.</p>
+            )}
+
+            <ul className="divide-y divide-white/10 rounded-xl border border-white/10">
+              {place.hours && (
+                <li className="flex gap-3 p-4">
+                  <Clock className="mt-0.5 h-5 w-5 shrink-0 text-futa-400" />
+                  <div className="min-w-0">
+                    <p className="text-xs text-white/40">Hours</p>
+                    <p className="text-sm text-white/80">{place.hours}</p>
+                  </div>
+                </li>
+              )}
+              <li className="flex gap-3 p-4">
+                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-futa-400" />
+                <div className="min-w-0">
+                  <p className="text-xs text-white/40">Find us</p>
+                  <p className="text-sm text-white/80">{place.locationNote}</p>
+                  <Link
+                    to={'/?lat=' + place.lat + '&lng=' + place.lng}
+                    className="mt-1 inline-block text-sm text-futa-400 underline"
+                  >
+                    Get directions
+                  </Link>
+                </div>
+              </li>
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}

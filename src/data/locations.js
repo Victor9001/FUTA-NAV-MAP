@@ -1144,4 +1144,13 @@ export const LOCATIONS = [
     aliases: ["Catholic Church"], 
     desc:"st. Albert Catholic Church building"
   },
+
+    { name: "Citrus garden",
+    lat: 7.304007,
+    lng: 5.12407,
+    category: "farm",
+    verified: true,
+    aliases: [],
+    desc: "Beside VC lodge" },
+
 ]

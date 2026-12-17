@@ -12,6 +12,9 @@ const Directory = lazy(() => import('./pages/Directory'))
 const Suggest = lazy(() => import('./pages/Suggest'))
 const Admin = lazy(() => import('./pages/Admin'))
 const Events = lazy(() => import('./pages/Events'))
+const PlaceProfile = lazy(() => import('./pages/PlaceProfile'))
+const PostPage = lazy(() => import('./pages/PostPage'))
+const EventPage = lazy(() => import('./pages/EventPage'))
 
 
 export default function App() {
@@ -30,6 +33,9 @@ export default function App() {
               <Route path="/suggest" element={<Suggest />} />
               <Route path="/admin" element={<Admin />} />
               <Route path="/events" element={<Events />} />
+           <Route path="/b/:id" element={<PlaceProfile />} />
+           <Route path="/p/:id" element={<PostPage />} />
+           <Route path="/e/:id" element={<EventPage />} />
             </Routes>
           </Suspense>
           </ErrorBoundary>

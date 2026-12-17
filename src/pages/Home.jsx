@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import Hero from '../components/Hero'
 import MapView from '../components/Map'
 import { LOCATIONS } from '../data/locations'
+import PageSuggestions from '../components/PageSuggestions'
 import { slugify } from '../utils/slug'
 
 export default function Home() {
@@ -70,6 +71,7 @@ export default function Home() {
   return (
     <div className="flex h-full flex-col">
       <Hero query={query} onQueryChange={setQuery} onSubmit={() => setSearchTrigger((n) => n + 1)} />
+      <PageSuggestions query={query} />
       {shareStatus === 'expired' && (
         <p className="px-3 pb-1 text-center text-xs text-amber-400">This shared location link has expired.</p>
       )}

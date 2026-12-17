@@ -1,6 +1,6 @@
 const OPERATOR = 'Victor (FUTA Nav)'
 const CONTACT = 'vicshelby804@gmail.com'
-const UPDATED = '29 November 2026'
+const UPDATED = '15 December 2026'
 
 function Part({ children }) {
   return <h3 className="mt-6 text-sm font-semibold text-white first:mt-0">{children}</h3>
@@ -86,6 +86,23 @@ export default function TermsText() {
         you are responsible for who you send them to.
       </P>
 
+      <H>6A. Pages on Discover</H>
+      <P>
+        Discover shows Pages for shops, restaurants, hotels, resorts, churches, mosques and other places in and around Akure. Anyone can look at approved Pages. To have a Page you create a Page account, which is for people who run a place or are allowed to speak for it. By creating one you confirm that. We review every Page before it goes live and may phone or message the WhatsApp number you give us to check it. A check does not mean that a Page is accurate, safe, legal or endorsed by FUTA Nav.
+      </P>
+      <P>
+        Everything you put on a Page is public: the name, profile and cover photos, bio, story, opening hours, map pin, location note, WhatsApp number, menu or price list and posts. Anyone, including people who are not signed in, can see it and contact you. Only add details and photos you have the right to share, and do not show the faces or personal details of other people without their permission. You set the prices and details yourself and FUTA Nav does not check them.
+      </P>
+      <P>
+        After approval you can change your bio, story, hours, location note, photos, menu items and posts without us reviewing the change first. A change of name, WhatsApp number, map pin or type of place goes back for approval. We review each post before it is shown. We can reject, hide or delete any Page, post or menu item, or close a Page account, at any time without notice, for example if it is misleading, illegal, hateful, adult or not about a real place.
+      </P>
+      <P>
+        FUTA Nav is not a party to anything between you and the people who contact you. We do not take payments, bookings or deliveries, and we do not guarantee that a Page, price or offer is real. Visitors should meet in public places and be careful before paying anyone. We list places of worship and businesses without endorsing, ranking or comparing them.
+      </P>
+      <P>
+        You can delete your own posts and menu items in the app. To have your Page or a photo removed, email us at the address below. Photos may stay stored on Cloudinary until we remove them.
+      </P>
+
       <H>7. Suggestions, reports and events you send us</H>
       <P>
         When you suggest a place or report a problem, you give us permission to use, review, edit,
@@ -97,7 +114,7 @@ export default function TermsText() {
       <H>8. Map data and other services</H>
       <P>
         Map data is © OpenStreetMap contributors and is available under the Open Database Licence.
-        FUTA Nav also relies on services run by other companies, such as Google Firebase, Vercel, Cloudinary (which stores event flyers),
+        FUTA Nav also relies on services run by other companies, such as Google Firebase, Vercel, Cloudinary (which stores event flyers and Page photos),
         and map, routing and search providers. We do not control them and are not responsible for
         their availability or accuracy.
       </P>
@@ -153,6 +170,7 @@ export default function TermsText() {
           'Share links: the location you choose to share and when the link was made.',
           'Visit statistics: we use a privacy-focused visit counter to count visits, with the page, country and type of device and browser. It does not use cookies or follow you across other sites.',
           'Suggestions and reports: the details you type, any map pin, your name and account ID, and the time you sent them.',
+          'Pages: if you create a Page account, the type of place and the time you accepted the Terms. For a Page, the name, profile and cover photos, bio, story, hours, map pin, location note, WhatsApp number, menu items with prices and photos, and posts with photos that you submit, plus your account ID and when you sent them. Approved Pages are public and can be seen by anyone, including people who are not signed in, and so can your WhatsApp number.',
           'Events: the title, date and time, description of the place, details, map pin and optional flyer image you submit, plus your account ID and when you sent it. Approved events and flyers are public and can be seen by anyone, including people who are not signed in. A flyer can contain personal data, so upload only what you have the right to share.',
           'Technical data: your IP address and device and browser details, which hosting and map services receive as part of normal web traffic.',
           'On your device: a small setting that remembers we have shown you the sign-up prompt, and saved copies of app files so the app loads faster and works on slow connections.',
@@ -174,7 +192,7 @@ export default function TermsText() {
         items={[
           'Google Firebase, which stores accounts and the database (suggestions, reports and share links).',
           'Vercel, which hosts the app.',
-          'Cloudinary, which stores and delivers event flyer images. It receives the image and your IP address. We resize your flyer in your browser before it is uploaded.',
+          'Cloudinary, which stores and delivers event flyers and Page photos. It receives the image and your IP address. We resize your photos in your browser before they are uploaded.',
           'A privacy-focused analytics service, which counts visits to the app.',
           'Map, routing and search services such as OpenStreetMap routing and search, OpenFreeMap and Esri satellite imagery. These receive the coordinates or search text needed to give you a route, a place or a map tile, together with your IP address.',
           'Google Maps, only if you tap the Open in Google Maps button. The link sends the start and end coordinates of your route to Google, which handles them under its own privacy policy.',
@@ -195,7 +213,7 @@ export default function TermsText() {
         We keep account details until you ask us to delete your account. Suggestions and reports
         are kept while we review them and as records of the changes made to the map. Share links
         stop working shortly after you create them, but the stored location record may stay in our
-        database until we remove it. Events disappear from the public list one day after the event, but the record and any flyer image may stay in our database and on Cloudinary until we remove them. You can delete your own events from the Events page, which does not remove the flyer image from Cloudinary. Email us to have an event or a flyer deleted. You can ask us to delete any of it.
+        database until we remove it. Events disappear from the public list one day after the event, but the record and any flyer image may stay in our database and on Cloudinary until we remove them. You can delete your own events from the Events page, which does not remove the flyer image from Cloudinary. Email us to have an event or a flyer deleted. Approved Pages, menu items and posts stay public until you or we delete them, and their photos may stay on Cloudinary after that until we remove them. You can ask us to delete any of it.
       </P>
 
       <H>7. Your rights</H>

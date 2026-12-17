@@ -1,0 +1,104 @@
+import { useCallback, useEffect, useState } from 'react'
+import {
+  collection,
+  deleteDoc,
+  doc,
+  getDocs,
+  limit,
+  query,
+  updateDoc,
+  where,
+} from 'firebase/firestore'
+import { db } from '../firestore'
+import { useAuth } from '../context/AuthContext'
+import { withTimeout } from '../utils/withTimeout'
+import PostCard from './PostCard'
+
+const ADMIN_UID = import.meta.env.VITE_ADMIN_UID
+
+export default function PostsAdmin() {
+  const { currentUser } = useAuth()
+  const isAdmin = Boolean(ADMIN_UID) && Boolean(currentUser) && currentUser.uid === ADMIN_UID
+
+  const [items, setItems] = useState([])
+  const [msg, setMsg] = useState('')
+
+  const load = useCallback(async () => {
+    try {
+      const snap = await withTimeout(
+        getDocs(query(collection(db, 'placePosts'), where('status', '==', 'pending'), limit(50)))
+      )
+      setItems(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
+    } catch (err) {
+      console.error('Posts admin load failed:', err)
+      setMsg('Could not load posts.')
+    }
+  }, [])
+
+  useEffect(() => {
+    if (isAdmin) load()
+  }, [isAdmin, load])
+
+  async function review(id, next) {
+    setMsg('')
+    try {
+      await withTimeout(updateDoc(doc(db, 'placePosts', id), { status: next }))
+      await load()
+      window.dispatchEvent(new Event('places:refresh'))
+    } catch (err) {
+      console.error('Post review failed:', err)
+      setMsg('Could not update. Try again.')
+    }
+  }
+
+  async function remove(id) {
+    if (!window.confirm('Delete this post?')) return
+    setMsg('')
+    try {
+      await withTimeout(deleteDoc(doc(db, 'placePosts', id)))
+      await load()
+    } catch (err) {
+      console.error('Post delete failed:', err)
+      setMsg('Could not delete. Try again.')
+    }
+  }
+
+  if (!isAdmin) return null
+
+  return (
+    <section className="mt-10 border-t border-white/10 pt-6">
+      <h2 className="text-base font-semibold">Posts waiting ({items.length})</h2>
+      {msg && <p role="status" className="mt-2 text-sm text-amber-400">{msg}</p>}
+      {items.length === 0 && <p className="mt-3 text-sm text-white/50">Nothing waiting.</p>}
+      <div className="mt-3">
+        {items.map((p) => (
+          <PostCard key={p.id} post={p}>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => review(p.id, 'approved')}
+                className="rounded-full bg-futa-400 px-4 py-1.5 text-sm font-semibold text-ink"
+              >
+                Approve
+              </button>
+              <button
+                type="button"
+                onClick={() => review(p.id, 'rejected')}
+                className="rounded-full border border-white/20 px-4 py-1.5 text-sm"
+              >
+                Reject
+              </button>
+              <button
+                type="button"
+                onClick={() => remove(p.id)}
+                className="rounded-full border border-red-400/50 px-4 py-1.5 text-sm text-red-400"
+              >
+                Delete
+              </button>
+            </div>
+          </PostCard>
+        ))}
+      </div>
+    </section>
+  )
+}
