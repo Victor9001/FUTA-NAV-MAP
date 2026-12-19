@@ -53,6 +53,17 @@ export default function PostCard({ post, hideHeader, children }) {
 
       <ImageCarousel images={post.images} />
 
+            {Array.isArray(post.options) && post.options.some((o) => o.name || o.price) && (
+        <ul className="mt-3 space-y-1 text-sm">
+          {post.options.map((o, i) => (
+            <li key={i} className="flex justify-between gap-3 text-white/80">
+              <span className="min-w-0 truncate"><span className="text-white/40">{i + 1}.</span> {o.name}</span>
+              {o.price && <span className="shrink-0 font-semibold text-futa-400">{formatPrice(o.price)}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+
       {(post.title || post.price) && (
         <div className="mt-3 flex items-start justify-between gap-3">
           <p className="min-w-0 text-lg font-bold leading-snug">{post.title}</p>

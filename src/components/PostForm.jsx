@@ -68,6 +68,7 @@ export default function PostForm({ place }) {
   const [price, setPrice] = useState('')
   const [caption, setCaption] = useState('')
   const [extras, setExtras] = useState({})
+  const [slotInfo, setSlotInfo] = useState([{ name: '', price: '' }, { name: '', price: '' }, { name: '', price: '' }])
   const [msg, setMsg] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -75,6 +76,10 @@ export default function PostForm({ place }) {
 
   function setFile(i, f) {
     setFiles((list) => list.map((x, idx) => (idx === i ? f : x)))
+  }
+
+  function setInfo(i, key, value) {
+    setSlotInfo((list) => list.map((x, idx) => (idx === i ? { ...x, [key]: value } : x)))
   }
 
   function setExtra(key, value) {
@@ -88,16 +93,18 @@ export default function PostForm({ place }) {
     setPrice('')
     setCaption('')
     setExtras({})
+    setSlotInfo([{ name: '', price: '' }, { name: '', price: '' }, { name: '', price: '' }])
   }
 
   async function submit(e) {
     e.preventDefault()
     setMsg('')
     const picked = files.filter(Boolean)
+    const pickedInfo = files.map((f, i) => (f ? slotInfo[i] : null)).filter(Boolean)
     const name = title.trim()
     if (picked.length === 0) return setMsg('Add at least one photo.')
     if (name.length < 2) return setMsg('Add the ' + t.titleLabel.toLowerCase() + '.')
-    if (showPrice && t.priceRequired && !price.trim()) return setMsg('Add the price.')
+    if (showPrice && t.priceRequired && !price.trim() && !pickedInfo.some((x) => x.price.trim())) return setMsg('Add the price.')
 
     setSaving(true)
     try {
@@ -116,7 +123,9 @@ export default function PostForm({ place }) {
         createdAt: serverTimestamp(),
       }
       if (caption.trim()) data.caption = caption.trim()
-      if (showPrice && price.trim()) data.price = price.trim()
+            if (pickedInfo.some((x) => x.name.trim() || x.price.trim())) {
+        data.options = pickedInfo.map((x) => ({ name: x.name.trim(), price: x.price.trim() }))
+      }
       const details = {}
       t.fields.forEach((f) => {
         const v = (extras[f.key] || '').trim()
@@ -183,6 +192,18 @@ export default function PostForm({ place }) {
           onChange={(e) => setTitle(e.target.value)}
         />
       </label>
+
+      {showPrice && files.some(Boolean) && (
+        <div className="space-y-2 rounded-lg border border-white/10 p-3">
+          <p className="text-sm text-white/70">Different name or price for each photo? (optional)</p>
+          {files.map((f, i) => f && (
+            <div key={i} className="flex gap-2">
+              <input className={FIELD} maxLength={40} placeholder={'Photo ' + (i + 1) + ' name'} value={slotInfo[i].name} onChange={(e) => setInfo(i, 'name', e.target.value)} />
+              <input className={FIELD} maxLength={20} placeholder="Price" value={slotInfo[i].price} onChange={(e) => setInfo(i, 'price', e.target.value)} />
+            </div>
+          ))}
+        </div>
+      )}
 
       {showPrice && (
         <label className="block text-sm text-white/70">
