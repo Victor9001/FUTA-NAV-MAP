@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Plus, X } from 'lucide-react'
 import {
@@ -496,9 +496,24 @@ const PlacesTab = lazy(() => import('../components/PlacesTab'))
 export default function Events() {
   const [params, setParams] = useSearchParams()
   const tab = params.get('tab') === 'places' ? 'places' : 'events'
+  const pager = useRef(null)
+  const [seenPlaces, setSeenPlaces] = useState(tab === 'places')
+
+  useEffect(() => {
+    const el = pager.current
+    if (!el) return
+    el.scrollTo({ left: tab === 'places' ? el.clientWidth : 0, behavior: 'auto' })
+    if (tab === 'places') setSeenPlaces(true)
+  }, [tab])
 
   function go(next) {
     setParams(next === 'places' ? { tab: 'places' } : {}, { replace: true })
+  }
+
+  function onScroll(e) {
+    const el = e.currentTarget
+    const next = el.scrollLeft > el.clientWidth / 2 ? 'places' : 'events'
+    if (next !== tab) go(next)
   }
 
   const base = 'flex-1 border-b-2 py-3 text-center text-sm font-medium'
@@ -508,31 +523,29 @@ export default function Events() {
   return (
     <div>
       <div className="mx-auto flex max-w-2xl px-6 pt-4">
-        <button
-          type="button"
-          aria-current={tab === 'events' ? 'page' : undefined}
-          onClick={() => go('events')}
-          className={base + (tab === 'events' ? on : off)}
-        >
+        <button type="button" aria-current={tab === 'events' ? 'page' : undefined} onClick={() => go('events')} className={base + (tab === 'events' ? on : off)}>
           Events
         </button>
-        <button
-          type="button"
-          aria-current={tab === 'places' ? 'page' : undefined}
-          onClick={() => go('places')}
-          className={base + (tab === 'places' ? on : off)}
-        >
+        <button type="button" aria-current={tab === 'places' ? 'page' : undefined} onClick={() => go('places')} className={base + (tab === 'places' ? on : off)}>
           Discover
         </button>
       </div>
-      <div className={tab === 'events' ? '' : 'hidden'}>
-        <EventsTab />
+      <div
+        ref={pager}
+        onScroll={onScroll}
+        className="flex snap-x snap-mandatory items-start overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <div className="w-full shrink-0 snap-start snap-always">
+          <EventsTab />
+        </div>
+        <div className="w-full shrink-0 snap-start snap-always">
+          {seenPlaces && (
+            <Suspense fallback={null}>
+              <PlacesTab />
+            </Suspense>
+          )}
+        </div>
       </div>
-      {tab === 'places' && (
-        <Suspense fallback={null}>
-          <PlacesTab />
-        </Suspense>
-      )}
     </div>
   )
 }
