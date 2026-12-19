@@ -25,6 +25,7 @@ export default function PlacesAdmin() {
   const [items, setItems] = useState([])
   const [status, setStatus] = useState('loading')
   const [msg, setMsg] = useState('')
+  const [view, setView] = useState('waiting')
 
   const load = useCallback(async () => {
     setStatus('loading')
@@ -80,23 +81,36 @@ export default function PlacesAdmin() {
   if (!isAdmin) return null
 
   const pendingCount = items.filter((p) => p.status === 'pending').length
+  const shown = items.filter((p) => (view === 'waiting' ? p.status === 'pending' : p.status !== 'pending'))
 
   return (
     <section className="mt-10 border-t border-white/10 pt-6">
       <h2 className="text-base font-semibold">
         Places (admin){pendingCount > 0 ? ' - ' + pendingCount + ' waiting' : ''}
       </h2>
+            <div className="mt-3 flex gap-2">
+        {[['waiting', 'Waiting' + (pendingCount ? ' (' + pendingCount + ')' : '')], ['manage', 'Manage']].map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setView(k)}
+            className={'rounded-full px-4 py-1.5 text-sm ' + (view === k ? 'bg-futa-400 font-semibold text-ink' : 'border border-white/20')}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       {msg && <p role="status" className="mt-2 text-sm text-amber-400">{msg}</p>}
       {status === 'loading' && <p className="mt-3 text-sm text-white/50">Loading...</p>}
       {status === 'error' && (
         <p className="mt-3 text-sm text-red-400">Could not load places.</p>
       )}
-      {status === 'ready' && items.length === 0 && (
-        <p className="mt-3 text-sm text-white/50">No places yet.</p>
+      {status === 'ready' && shown.length === 0 && (
+        <p className="mt-3 text-sm text-white/50">Nothing here.</p>
       )}
 
       <ul className="mt-4 space-y-4">
-        {items.map((p) => (
+        {shown.map((p) => (
           <li key={p.id} className="rounded-xl border border-white/10 p-4">
             <div className="flex items-center gap-3">
               <img

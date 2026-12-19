@@ -18,8 +18,6 @@ import { uploadPlaceImage } from '../utils/uploadImage'
 import { ACCOUNT_NAME, kindLabel } from '../data/account'
 import PhotoField from './PhotoField'
 import PageAccountForm from './PageAccountForm'
-import PlacesAdmin from './PlacesAdmin'
-import PostsAdmin from './PostsAdmin'
 import PlacesFeed from './PlacesFeed'
 import PostForm from './PostForm'
 import MenuManager from './MenuManager'
@@ -72,7 +70,10 @@ export default function PlacesTab() {
   const [coverFile, setCoverFile] = useState(null)
   const [msg, setMsg] = useState('')
   const [saving, setSaving] = useState(false)
-const [searching, setSearching] = useState(false)
+  const [searching, setSearching] = useState(false)
+  const [showPost, setShowPost] = useState(false)
+  const [showMenu, setShowMenu] = useState(false)
+  const [view, setView] = useState('feed')
 
   const load = useCallback(async () => {
     if (!uid) {
@@ -230,11 +231,26 @@ const [searching, setSearching] = useState(false)
         Churches, mosques, restaurants, hotels and more.
       </p>
 
+            {ready && idle && uid && (place || account) && (
+        <div className="mt-5 flex border-b border-white/10">
+          {[['feed', 'Discover'], ['mine', 'My Page']].map(([k, label]) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => setView(k)}
+              className={'flex-1 border-b-2 py-2 text-sm font-medium ' + (view === k ? 'border-futa-400 text-white' : 'border-transparent text-white/50')}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {msg && idle && (
         <p role="status" className="mt-4 text-sm text-white/70">{msg}</p>
       )}
 
-      {idle && <PlacesSearch onActive={setSearching} />}
+      {idle && view === 'feed' && <PlacesSearch onActive={setSearching} />}
 
       {(authLoading || status === 'loading') && (
         <div role="status" aria-label="Loading" className="mt-10 flex justify-center">
@@ -246,7 +262,7 @@ const [searching, setSearching] = useState(false)
         <p className="mt-6 text-sm text-red-400">Could not load. Try again in a moment.</p>
       )}
 
-      {ready && uid && !place && account && idle && (
+      {ready && uid && !place && account && idle && view === 'mine' && (
         <section className="mt-6 rounded-xl border border-white/10 p-4">
           <p className="font-semibold">Your {ACCOUNT_NAME} is ready</p>
           <p className="mt-1 text-sm text-white/60">
@@ -262,7 +278,7 @@ const [searching, setSearching] = useState(false)
         </section>
       )}
 
-      {ready && uid && place && idle && (
+      {ready && uid && place && idle && view === 'mine' && (
         <section className="mt-6 rounded-xl border border-white/10 p-4">
           <div className="flex items-center gap-3">
             <img
@@ -277,8 +293,24 @@ const [searching, setSearching] = useState(false)
           </div>
           {place.status === 'approved' && (
             <>
-              <PostForm place={place} />
-              <MenuManager placeId={place.id} category={place.category} canAdd />
+              <div className="mt-4 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPost((v) => !v)}
+                  className="rounded-full bg-futa-400 px-4 py-2 text-sm font-semibold text-ink"
+                >
+                  {showPost ? 'Close' : 'Add post'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowMenu((v) => !v)}
+                  className="rounded-full border border-white/20 px-4 py-2 text-sm"
+                >
+                  {showMenu ? 'Hide menu' : 'Manage menu'}
+                </button>
+              </div>
+              {showPost && <PostForm place={place} />}
+              {showMenu && <MenuManager placeId={place.id} category={place.category} canAdd />}
             </>
           )}
           <div className="mt-4 flex flex-wrap gap-2">
@@ -302,9 +334,8 @@ const [searching, setSearching] = useState(false)
         </section>
       )}
 
-      {idle && !searching && <PlacesFeed />}
-      {idle && !searching && <PostsAdmin />}
-      {idle && !searching && <PlacesAdmin />}
+      {idle && view === 'feed' && !searching && <PlacesFeed />}
+    
 
       {ready && idle && (
         <div className="mt-12 border-t border-white/10 pt-4 text-xs text-white/40">

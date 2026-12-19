@@ -10,6 +10,8 @@ import {
 import { db } from '../firestore'
 import { useAuth } from '../context/AuthContext'
 import { LOCATIONS } from '../data/locations'
+import PlacesAdmin from '../components/PlacesAdmin'
+import PostsAdmin from '../components/PostsAdmin'
 
 const CENTER = { lat: 7.3037, lng: 5.1388 }
 const MAX_KM = 3
@@ -91,6 +93,7 @@ export default function Admin() {
   const [items, setItems] = useState([])
   const [state, setState] = useState('loading')
   const [copied, setCopied] = useState(null)
+  const [tab, setTab] = useState('suggestions')
 
   useEffect(() => {
     if (!currentUser) {
@@ -141,9 +144,33 @@ export default function Admin() {
   }[state]
 
   if (msg) return <p className="px-6 py-10 text-center text-white/70">{msg}</p>
+ 
+    const tabBar = (
+    <div className="mb-4 flex border-b border-white/10">
+      {[['suggestions', 'Suggestions'], ['pages', 'Pages'], ['posts', 'Posts']].map(([k, label]) => (
+        <button
+          key={k}
+          type="button"
+          onClick={() => setTab(k)}
+          className={'flex-1 border-b-2 py-2 text-sm font-medium ' + (tab === k ? 'border-futa-400 text-white' : 'border-transparent text-white/50')}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  )
 
+  if (tab !== 'suggestions') {
+    return (
+      <div className="mx-auto max-w-2xl overflow-y-auto px-4 py-6 pb-24">
+        {tabBar}
+        {tab === 'pages' ? <PlacesAdmin /> : <PostsAdmin />}
+      </div>
+    )
+  }
   return (
     <div className="mx-auto max-w-2xl overflow-y-auto px-4 py-6 pb-24">
+        {tabBar}
       <h1 className="mb-4 text-xl font-medium">
         Suggestions ({items.filter((i) => i.status === 'pending').length} pending)
       </h1>
