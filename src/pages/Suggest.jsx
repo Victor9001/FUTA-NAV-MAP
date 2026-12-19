@@ -42,7 +42,7 @@ export default function Suggest() {
       if (results.length > 0) {
         setLat(results[0].lat)
         setLng(results[0].lon)
-        setGeocodeMsg('Found an approximate location” check it below and adjust if needed.')
+        setGeocodeMsg('Found an approximate location, check it below and adjust if needed.')
       } else {
         setGeocodeMsg("Couldn't find it automatically. You can still submit without coordinates.")
       }

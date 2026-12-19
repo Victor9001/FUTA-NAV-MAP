@@ -522,7 +522,7 @@ export default function Events() {
           onClick={() => go('places')}
           className={base + (tab === 'places' ? on : off)}
         >
-          Places
+          Discover
         </button>
       </div>
       <div className={tab === 'events' ? '' : 'hidden'}>
