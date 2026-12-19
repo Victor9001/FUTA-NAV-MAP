@@ -22,18 +22,19 @@ export default function PostsAdmin() {
 
   const [items, setItems] = useState([])
   const [msg, setMsg] = useState('')
+  const [view, setView] = useState('waiting')
 
   const load = useCallback(async () => {
     try {
       const snap = await withTimeout(
-        getDocs(query(collection(db, 'placePosts'), where('status', '==', 'pending'), limit(50)))
+        getDocs(query(collection(db, 'placePosts'), where('status', '==', view === 'waiting' ? 'pending' : 'approved'), limit(50)))
       )
       setItems(snap.docs.map((d) => ({ id: d.id, ...d.data() })))
     } catch (err) {
       console.error('Posts admin load failed:', err)
       setMsg('Could not load posts.')
     }
-  }, [])
+ }, [view])
 
   useEffect(() => {
     if (isAdmin) load()
@@ -67,9 +68,21 @@ export default function PostsAdmin() {
 
   return (
     <section className="mt-10 border-t border-white/10 pt-6">
-      <h2 className="text-base font-semibold">Posts waiting ({items.length})</h2>
+      <h2 className="text-base font-semibold">{view === 'waiting' ? 'Posts waiting' : 'Live posts'} ({items.length})</h2>
+      <div className="mt-3 flex gap-2">
+        {[['waiting', 'Waiting'], ['manage', 'Manage']].map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setView(k)}
+            className={'rounded-full px-4 py-1.5 text-sm ' + (view === k ? 'bg-futa-400 font-semibold text-ink' : 'border border-white/20')}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       {msg && <p role="status" className="mt-2 text-sm text-amber-400">{msg}</p>}
-      {items.length === 0 && <p className="mt-3 text-sm text-white/50">Nothing waiting.</p>}
+      {items.length === 0 && <p className="mt-3 text-sm text-white/50">Nothing here.</p>}
       <div className="mt-3">
         {items.map((p) => (
           <PostCard key={p.id} post={p}>
