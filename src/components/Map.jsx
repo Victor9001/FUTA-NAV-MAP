@@ -372,6 +372,9 @@ export default function MapView({
   const [routeLoading, setRouteLoading] = useState(false)
   const [activeCategory, setActiveCategory] = useState('All')
   const [shareLabel, setShareLabel] = useState('Share my location')
+  // Holds a created share link when the clipboard copy fails, so it can
+  // still be shown on screen and copied by hand.
+  const [shareLink, setShareLink] = useState(null)
 
   const activeCategoryRef = useRef('All')
   // FIX 1: remember the search text so zoomend does not erase the highlight.
@@ -881,6 +884,9 @@ export default function MapView({
   }, [sharedLocation])
 
   // Share the user's current location using Firestore.
+  // Creating the link and copying it are separate steps: if the link is
+  // created but the clipboard copy fails (common in in-app browsers),
+  // the link is shown on screen instead of reporting a failure.
   async function shareMyLocation() {
     const loc = userLocationRef.current
 
@@ -895,6 +901,9 @@ export default function MapView({
     }
 
     setShareLabel('Creating link...')
+    setShareLink(null)
+
+    let url
 
     try {
       const [{ addDoc, collection, serverTimestamp }, { db }] = await Promise.all([
@@ -913,21 +922,59 @@ export default function MapView({
         }
       ))
 
-      const url =
+      url =
         `${window.location.origin}${window.location.pathname}?share=${docRef.id}`
+    } catch (err) {
+      console.error('Could not create share link:', err)
+      setShareLabel(
+        err.message === 'timeout'
+          ? 'No connection. Try again'
+          : err.code === 'permission-denied'
+            ? 'Sign in to create a link'
+            : 'Could not create link. Try again'
+      )
 
+      setTimeout(() => {
+        setShareLabel('Share my location')
+      }, 2500)
+
+      return
+    }
+
+    // The link exists now, so a clipboard failure is not a link failure.
+    try {
       await navigator.clipboard.writeText(url)
 
       setShareLabel('Copied! (expires in 30 min)')
     } catch (err) {
-      console.error('Could not create share link:', err)
-       setShareLabel(err.message === 'timeout' ? 'No connection. Try again' : 'Could not share. Try again')
-      setShareLabel('Could not create link')
+      console.error('Could not copy share link:', err)
+      setShareLink(url)
+      setShareLabel('Link created — tap to copy')
+      return
     }
 
     setTimeout(() => {
       setShareLabel('Share my location')
     }, 2500)
+  }
+
+  // Retry copying a created share link from the on-screen panel.
+  async function copyShareLink() {
+    if (!shareLink) return
+
+    try {
+      await navigator.clipboard.writeText(shareLink)
+
+      setShareLink(null)
+      setShareLabel('Copied! (expires in 30 min)')
+
+      setTimeout(() => {
+        setShareLabel('Share my location')
+      }, 2500)
+    } catch (err) {
+      console.error('Could not copy share link:', err)
+      // Leave the panel open so the link can be copied by hand.
+    }
   }
 
   // Find the location that matches the search text (name or aliases).
@@ -1326,6 +1373,50 @@ export default function MapView({
       >
         {shareLabel}
       </button>
+
+      {/* Created share link, shown when the clipboard copy fails */}
+      {shareLink && (
+        <div className="absolute left-3 top-36 z-20 w-[calc(100%-1.5rem)] max-w-md rounded-lg border border-white/10 bg-ink/95 p-3 text-white shadow-xl">
+          <p className="text-xs font-medium">
+            Link created (expires in 30 min)
+          </p>
+
+          <p className="mt-1 text-[11px] text-white/50">
+            Automatic copy didn&apos;t work here — copy the link below instead.
+          </p>
+
+          <div className="mt-2 flex gap-2">
+            <input
+              type="text"
+              readOnly
+              value={shareLink}
+              aria-label="Share link"
+              onFocus={(e) => e.target.select()}
+              className="min-w-0 flex-1 rounded-md bg-white/5 px-2 py-1.5 text-xs text-white/80 outline-none"
+            />
+
+            <button
+              type="button"
+              onClick={copyShareLink}
+              className="shrink-0 rounded-md bg-futa-400/20 px-2.5 py-1.5 text-xs font-medium text-futa-400"
+            >
+              Copy
+            </button>
+
+            <button
+              type="button"
+              aria-label="Dismiss share link"
+              onClick={() => {
+                setShareLink(null)
+                setShareLabel('Share my location')
+              }}
+              className="shrink-0 rounded-md px-2 py-1.5 text-white/60 hover:bg-white/10 hover:text-white"
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Category filters */}
       <div className="absolute right-3 top-3 z-10 flex max-w-[65%] flex-wrap items-center justify-end gap-1.5">
