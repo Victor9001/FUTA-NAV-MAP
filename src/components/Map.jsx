@@ -930,7 +930,7 @@ export default function MapView({
         err.message === 'timeout'
           ? 'No connection. Try again'
           : err.code === 'permission-denied'
-            ? 'Sharing not allowed. Try again'
+            ? 'Sign in to create a link'
             : 'Could not create link. Try again'
       )
 
