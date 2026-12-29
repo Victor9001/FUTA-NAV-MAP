@@ -110,7 +110,12 @@ const { currentUser } = useAuth()
             )
           )
           if (!alive) return
-          setItems(mn.docs.map((d) => ({ id: d.id, ...d.data() })))
+          const menuItems = mn.docs.map((d) => ({ id: d.id, ...d.data() }))
+          setItems(menuItems)
+          // The showcase (menu / rooms / products / services) is the
+          // first thing a visitor sees when the business has one —
+          // the posts feed stays as its own tab for promos and news.
+          if (menuItems.length > 0) setTab((prev) => (prev === 'posts' ? 'menu' : prev))
         } catch (err) {
           console.error('Menu load failed:', err)
         }
@@ -162,8 +167,12 @@ const { currentUser } = useAuth()
 const isOwner = Boolean(currentUser) && currentUser.uid === place.id
   const since = joined(place.createdAt)
   const waText = encodeURIComponent('Hello ' + place.name + ', I found you on FUTA Nav.')
-  const tabs = [['posts', 'Posts']]
+  // The showcase tab comes first when the business has anything
+  // listed, so visitors see what it offers before the recent posts.
+  // With nothing listed there is no showcase tab and Posts stays first.
+  const tabs = []
   if (items.length > 0) tabs.push(['menu', menuTitle(place.category)])
+  tabs.push(['posts', 'Posts'])
   tabs.push(['about', 'About'])
 
   return (
@@ -222,6 +231,12 @@ const isOwner = Boolean(currentUser) && currentUser.uid === place.id
             <MapPin className="h-4 w-4 shrink-0" />
             {place.locationNote}
           </span>
+          {place.hours && (
+            <span className="inline-flex items-center gap-1">
+              <Clock className="h-4 w-4 shrink-0" />
+              {place.hours}
+            </span>
+          )}
           {since && (
             <span className="inline-flex items-center gap-1">
               <Calendar className="h-4 w-4 shrink-0" />
@@ -294,7 +309,7 @@ const isOwner = Boolean(currentUser) && currentUser.uid === place.id
           </div>
         )}
 
-        {tab === 'menu' && <ProfileMenu items={items} />}
+        {tab === 'menu' && <ProfileMenu items={items} category={place.category} />}
 
         {tab === 'about' && (
           <div className="space-y-5 py-5">
