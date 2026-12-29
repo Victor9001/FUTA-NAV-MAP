@@ -6,7 +6,7 @@ import {
   LogIn,
   LogOut,
   ShieldCheck,
-  CalendarDays,
+  Newspaper,
   Menu as MenuIcon,
   X,
 } from 'lucide-react'
@@ -20,7 +20,7 @@ const links = [
   { label: 'Map', to: '/#map', icon: MapIcon, isActive: (p) => p === '/' },
   { label: 'Directory', to: '/directory', icon: List, isActive: (p) => p.startsWith('/directory') },
   { label: 'Suggest', to: '/suggest', icon: PlusCircle, isActive: (p) => p.startsWith('/suggest') },
-  { label: 'Events', to: '/events', icon: CalendarDays, isActive: (p) => p.startsWith('/events') },
+  { label: 'Feed', to: '/events', icon: Newspaper, isActive: (p) => p.startsWith('/events') },
 ]
 
 const ADMIN_UID = import.meta.env.VITE_ADMIN_UID
@@ -38,8 +38,8 @@ export default function Navbar() {
   const isAdmin = Boolean(ADMIN_UID) && currentUser?.uid === ADMIN_UID
   const navLinks = isAdmin ? [...links, adminLink] : links
 
-  const barLinks = links.filter((l) => l.label === 'Map' || l.label === 'Events')
-  const menuLinks = navLinks.filter((l) => l.label !== 'Map' && l.label !== 'Events')
+  const barLinks = links.filter((l) => l.label === 'Map' || l.label === 'Feed')
+  const menuLinks = navLinks.filter((l) => l.label !== 'Map' && l.label !== 'Feed')
   const menuActive = menuLinks.some((l) => l.isActive(pathname))
 
   useEffect(() => {

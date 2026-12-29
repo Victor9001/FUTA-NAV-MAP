@@ -16,15 +16,7 @@ import { formatPrice } from '../utils/price'
  * exact item — including its photo link, so the seller sees what the
  * buyer is asking about.
  */
-const BUTTON_LABELS = {
-  restaurant: 'Order on WhatsApp',
-  hotel: 'Book on WhatsApp',
-  resort: 'Book on WhatsApp',
-  shop: 'Buy on WhatsApp',
-  church: 'Ask on WhatsApp',
-  mosque: 'Ask on WhatsApp',
-  other: 'Chat on WhatsApp',
-}
+const BUTTON_LABEL = 'Chat seller'
 
 const WA_BTN =
   'mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white transition active:scale-[0.98]'
@@ -32,7 +24,7 @@ const WA_BTN =
 export default function ProfileMenu({ items, category, whatsapp, businessName }) {
   const [open, setOpen] = useState(-1)
   const photos = items.map((i) => i.imageUrl).filter(Boolean)
-  const buttonLabel = BUTTON_LABELS[category] || 'Chat on WhatsApp'
+  const buttonLabel = BUTTON_LABEL
 
   const priceText = (it) => {
     if (!it.price) return ''
