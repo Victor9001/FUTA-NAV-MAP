@@ -41,9 +41,8 @@ function joined(ts) {
 }
 
 function Banner({ url }) {
-  // Show the whole cover photo instead of cropping it into the wide
-  // banner frame — a portrait photo used to lose its top and bottom.
-  if (url) return <img src={url} alt="" className="h-full w-full object-contain" />
+  // The cover fills the whole banner frame, the way it was before.
+  if (url) return <img src={url} alt="" className="h-full w-full object-cover" />
   return (
     <svg aria-hidden="true" className="h-full w-full text-futa-400/30">
       <defs>
