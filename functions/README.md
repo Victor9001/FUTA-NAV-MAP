@@ -1,4 +1,11 @@
-# FUTA Nav notification sender
+# FUTA Nav notification sender (Cloud Functions — NOT deployed)
+
+> **Not the live sender.** Deploying these functions needs a billing
+> account on the Firebase project (Cloud Build and Artifact Registry
+> refuse to enable without one), and this project has none. The live
+> push sender is the Vercel serverless function in `api/send-push.js`
+> — see `api/README.md`. This folder is kept so the functions can be
+> deployed later if billing is ever added.
 
 Cloud Functions (2nd gen) that send push notifications when an event or a
 Discover post is approved, and create the matching in-app notification.

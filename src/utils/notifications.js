@@ -1,5 +1,6 @@
 import { doc, serverTimestamp, setDoc } from 'firebase/firestore'
 import { db } from '../firestore'
+import { auth } from '../firebase'
 
 /**
  * In-app notifications live in the `notifications` Firestore collection.
@@ -70,11 +71,36 @@ export function postNotification(post) {
  * Best-effort wrapper for the approval flows: creating the notification
  * must never break approving the event/post itself, so failures are
  * logged and swallowed here.
+ *
+ * After the in-app notification is written, it also asks the Vercel
+ * push sender (api/send-push.js) to buzz everyone's phone. That endpoint
+ * verifies the caller is the admin from their Firebase ID token, and it
+ * marks the notification pushSent so a retry can never double-send.
+ * The Cloud Functions in functions/ are NOT deployed (they need a
+ * billing account), so this endpoint is the live push sender.
  */
 export async function notifyPublish(payload) {
+  let id = null
   try {
-    await createNotification(payload)
+    id = await createNotification(payload)
   } catch (err) {
     console.error('Notification create failed (approval still went through):', err)
+    return
+  }
+  try {
+    const user = auth.currentUser
+    if (!user) return
+    const token = await user.getIdToken()
+    await fetch('/api/send-push', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ notificationId: id }),
+    })
+  } catch (err) {
+    // In-app notification is already saved; only the phone buzz failed.
+    console.error('Push send failed (in-app notification still saved):', err)
   }
 }
