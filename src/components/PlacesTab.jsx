@@ -45,6 +45,12 @@ const STATUS_TEXT = {
   rejected: 'Not approved. Change your details and send again.',
 }
 
+const POST_STATUS_TEXT = {
+  pending: 'Waiting for approval',
+  approved: 'Live',
+  rejected: 'Not approved',
+}
+
 function normalizePhone(raw) {
   const d = String(raw || '').replace(/\D/g, '')
   if (!d) return ''
@@ -74,6 +80,8 @@ export default function PlacesTab() {
   const [showPost, setShowPost] = useState(false)
   const [showMenu, setShowMenu] = useState(false)
   const [view, setView] = useState('feed')
+  const [myPosts, setMyPosts] = useState([])
+  const [editingPost, setEditingPost] = useState(null)
 
   const load = useCallback(async () => {
     if (!uid) {
@@ -101,6 +109,40 @@ export default function PlacesTab() {
   useEffect(() => {
     if (!authLoading) load()
   }, [authLoading, load])
+
+  // The owner's own posts, live or not, newest first — the list they
+  // pick from when they want to edit one. Sorted here instead of in
+  // the query so no extra Firestore index is needed.
+  const loadMyPosts = useCallback(async () => {
+    if (!uid) {
+      setMyPosts([])
+      return
+    }
+    try {
+      const snap = await withTimeout(
+        getDocs(query(collection(db, 'placePosts'), where('placeId', '==', uid), limit(20)))
+      )
+      const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+      items.sort((a, b) => {
+        const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0
+        const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0
+        return tb - ta
+      })
+      setMyPosts(items)
+    } catch (err) {
+      console.error('My posts load failed:', err)
+    }
+  }, [uid])
+
+  useEffect(() => {
+    if (!authLoading && status === 'ready' && place) loadMyPosts()
+  }, [authLoading, status, place, loadMyPosts])
+
+  function editDone(message) {
+    setEditingPost(null)
+    if (message) setMsg(message)
+    loadMyPosts()
+  }
 
   function set(key) {
     return (e) => setForm({ ...form, [key]: e.target.value })
@@ -312,6 +354,40 @@ export default function PlacesTab() {
               {showPost && <PostForm place={place} />}
               {showMenu && <MenuManager placeId={place.id} category={place.category} canAdd />}
             </>
+          )}
+          {myPosts.length > 0 && (
+            <div className="mt-6">
+              <h3 className="text-base font-semibold">Your posts</h3>
+              <p className="mt-1 text-xs text-white/40">
+                Tap Edit on any post to change it, even one that is already live. A live post goes back for approval after you save it.
+              </p>
+              <ul className="mt-3 space-y-3">
+                {myPosts.map((p) => (
+                  <li key={p.id} className="flex items-center gap-3 rounded-xl border border-white/10 p-3">
+                    {p.images && p.images[0] && (
+                      <img src={p.images[0]} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold">{p.title || 'Untitled post'}</p>
+                      <p className="text-xs text-white/50">{POST_STATUS_TEXT[p.status] || p.status}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowPost(false)
+                        setEditingPost(p)
+                      }}
+                      className="shrink-0 rounded-full border border-white/20 px-4 py-1.5 text-sm"
+                    >
+                      Edit
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {editingPost && (
+            <PostForm place={place} post={editingPost} onDone={editDone} />
           )}
           <div className="mt-4 flex flex-wrap gap-2">
             <Link
