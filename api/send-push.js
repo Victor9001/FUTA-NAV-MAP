@@ -27,23 +27,8 @@
  * and FCM sending itself is free.
  */
 
-import { initializeApp, cert, getApps } from 'firebase-admin/app'
-import { getAuth } from 'firebase-admin/auth'
-import { getFirestore, FieldValue } from 'firebase-admin/firestore'
-import { getMessaging } from 'firebase-admin/messaging'
-
-function getAdmin() {
-  if (getApps().length === 0) {
-    const raw = process.env.FIREBASE_SERVICE_ACCOUNT
-    if (!raw) throw new Error('FIREBASE_SERVICE_ACCOUNT is not set')
-    initializeApp({ credential: cert(JSON.parse(raw)) })
-  }
-  return {
-    auth: getAuth(),
-    db: getFirestore(),
-    messaging: getMessaging(),
-  }
-}
+import { FieldValue } from 'firebase-admin/firestore'
+import { getAdmin } from './_admin.js'
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
