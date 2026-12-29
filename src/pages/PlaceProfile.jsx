@@ -41,7 +41,9 @@ function joined(ts) {
 }
 
 function Banner({ url }) {
-  if (url) return <img src={url} alt="" className="h-full w-full object-cover" />
+  // Show the whole cover photo instead of cropping it into the wide
+  // banner frame — a portrait photo used to lose its top and bottom.
+  if (url) return <img src={url} alt="" className="h-full w-full object-contain" />
   return (
     <svg aria-hidden="true" className="h-full w-full text-futa-400/30">
       <defs>
@@ -112,6 +114,10 @@ const { currentUser } = useAuth()
           if (!alive) return
           const menuItems = mn.docs.map((d) => ({ id: d.id, ...d.data() }))
           setItems(menuItems)
+          // The showcase (menu / rooms / products / services) is the
+          // first thing a visitor sees when the business has one —
+          // the posts feed stays as its own tab for promos and news.
+          if (menuItems.length > 0) setTab((prev) => (prev === 'posts' ? 'menu' : prev))
         } catch (err) {
           console.error('Menu load failed:', err)
         }
@@ -163,12 +169,12 @@ const { currentUser } = useAuth()
 const isOwner = Boolean(currentUser) && currentUser.uid === place.id
   const since = joined(place.createdAt)
   const waText = encodeURIComponent('Hello ' + place.name + ', I found you on FUTA Nav.')
-  // Posts come first, then the showcase (menu / rooms / products /
-  // services), then About. The showcase tab only exists when the
-  // business has something listed.
+  // The showcase tab comes first when the business has anything
+  // listed, so visitors see what it offers before the recent posts.
+  // With nothing listed there is no showcase tab and Posts stays first.
   const tabs = []
-  tabs.push(['posts', 'Posts'])
   if (items.length > 0) tabs.push(['menu', menuTitle(place.category)])
+  tabs.push(['posts', 'Posts'])
   tabs.push(['about', 'About'])
 
   return (
