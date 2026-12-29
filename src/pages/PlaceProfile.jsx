@@ -189,7 +189,7 @@ const isOwner = Boolean(currentUser) && currentUser.uid === place.id
         <img
           src={place.logoUrl}
           alt=""
-          className="-mt-12 h-24 w-24 rounded-full border-4 border-black bg-black object-cover"
+          className="-mt-16 h-32 w-32 rounded-full border-4 border-black bg-black object-cover"
         />
         <div className="flex items-center gap-2 pt-3">
           <Link to={'/?lat=' + place.lat + '&lng=' + place.lng} aria-label="Get directions" className={ROUND}>
