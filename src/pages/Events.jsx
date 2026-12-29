@@ -20,6 +20,7 @@ import { withTimeout } from '../utils/withTimeout'
 import ShareButton from '../components/ShareButton'
 import { uploadEventImage, checkPhoto } from '../utils/uploadImage'
 import { eventNotification, notifyPublish } from '../utils/notifications'
+import { linkify } from '../utils/linkify'
 
 const MapPicker = lazy(() => import('../components/MapPicker'))
 
@@ -64,7 +65,7 @@ export function EventCard({ ev, isAdmin, onApprove, onReject, onDelete, note }) 
         <p className="max-w-[45%] shrink-0 text-right text-xs font-medium leading-snug text-futa-400">{fmtWhen(ev.startsAt)}</p>
       </div>
       <p className="text-sm text-white/60">{ev.locationNote}</p>
-      {ev.details && <p className="mt-3 whitespace-pre-line text-[15px] font-medium leading-relaxed text-white/90">{ev.details}</p>}
+      {ev.details && <p className="mt-3 whitespace-pre-line text-[15px] font-medium leading-relaxed text-white/90">{linkify(ev.details)}</p>}
       {ev.imageUrl && (
         <a
           href={ev.imageUrl}
