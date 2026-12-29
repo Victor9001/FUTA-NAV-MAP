@@ -16,7 +16,7 @@ import { formatPrice } from '../utils/price'
  * exact item — including its photo link, so the seller sees what the
  * buyer is asking about.
  */
-const BUTTON_LABEL = 'Chat seller'
+const BUTTON_LABEL = 'Order now'
 
 const WA_BTN =
   'mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white transition active:scale-[0.98]'
