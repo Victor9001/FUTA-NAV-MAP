@@ -7,7 +7,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": "(?i)(bot|crawl|spider|facebookexternalhit|twitterbot|whatsapp|telegram|linkedinbot|slackbot|discordbot|pinterest|googlebot|bingbot|duckduckbot)"
+          "value": ".*(bot|Bot|WhatsApp|whatsapp|Telegram|telegram|facebookexternalhit|pinterest|crawl|spider).*"
         }
       ],
       "destination": "/api/og?type=event&id=:id"
@@ -18,7 +18,7 @@
         {
           "type": "header",
           "key": "user-agent",
-          "value": "(?i)(bot|crawl|spider|facebookexternalhit|twitterbot|whatsapp|telegram|linkedinbot|slackbot|discordbot|pinterest|googlebot|bingbot|duckduckbot)"
+          "value": ".*(bot|Bot|WhatsApp|whatsapp|Telegram|telegram|facebookexternalhit|pinterest|crawl|spider).*"
         }
       ],
       "destination": "/api/og?type=post&id=:id"
