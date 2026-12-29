@@ -5,6 +5,7 @@ import ErrorBoundary from './components/ErrorBoundary'
 import { AuthProvider } from './context/AuthContext'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
+import ForegroundPushToast from './components/ForegroundPushToast'
 
 
 const Home = lazy(() => import('./pages/Home'))
@@ -15,6 +16,7 @@ const Events = lazy(() => import('./pages/Events'))
 const PlaceProfile = lazy(() => import('./pages/PlaceProfile'))
 const PostPage = lazy(() => import('./pages/PostPage'))
 const EventPage = lazy(() => import('./pages/EventPage'))
+const Notifications = lazy(() => import('./pages/Notifications'))
 
 
 export default function App() {
@@ -24,6 +26,7 @@ export default function App() {
     <AuthProvider>
       <div className="flex h-dvh flex-col bg-ink text-white  pb-16 sm:pb-0">
         <Navbar />
+        <ForegroundPushToast />
         <div className="min-h-0 flex-1 overflow-y-auto">
           <ErrorBoundary key={location.pathname}>
           <Suspense fallback={<PageSkeleton />}>
@@ -33,6 +36,7 @@ export default function App() {
               <Route path="/suggest" element={<Suggest />} />
               <Route path="/admin" element={<Admin />} />
               <Route path="/events" element={<Events />} />
+              <Route path="/notifications" element={<Notifications />} />
            <Route path="/b/:id" element={<PlaceProfile />} />
            <Route path="/p/:id" element={<PostPage />} />
            <Route path="/e/:id" element={<EventPage />} />
