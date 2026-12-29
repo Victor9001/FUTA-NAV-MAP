@@ -1,17 +1,19 @@
 /**
- * FUTA Nav link previews — Open Graph page for one event / Discover post.
+ * FUTA Nav link previews — Open Graph page for one event, Discover
+ * post, or business page.
  *
  * Crawlers (WhatsApp, X/Twitter, Facebook, Telegram...) do not run
  * JavaScript, so sharing a futanav.site link used to show the generic
  * webapp image for every post. Vercel rewrites bot requests for
- * /e/:id and /p/:id to this function (see vercel.json); it reads the
- * post from Firestore and returns a small HTML page whose Open Graph
- * tags carry the post's own title, description and photo.
- * Real visitors are never sent here — they get the app as normal.
+ * /e/:id, /p/:id and /b/:id to this function (see vercel.json); it
+ * reads the post or place from Firestore and returns a small HTML
+ * page whose Open Graph tags carry its own title, description and
+ * photo. Real visitors are never sent here — they get the app as
+ * normal.
  *
  * Uses the same FIREBASE_SERVICE_ACCOUNT env var as api/send-push.js.
- * If the post is missing or has no photo, it falls back to the generic
- * FUTA Nav tags so the share still looks right.
+ * If the post or place is missing or has no photo, it falls back to
+ * the generic FUTA Nav tags so the share still looks right.
  */
 import { getAdmin } from './_admin.js'
 
@@ -35,9 +37,10 @@ function absUrl(u) {
 }
 
 export default async function handler(req, res) {
-  const type = req.query.type === 'post' ? 'post' : 'event'
+  const type = req.query.type === 'post' ? 'post' : req.query.type === 'place' ? 'place' : 'event'
   const id = String(req.query.id || '')
-  const pageUrl = `${SITE}/${type === 'post' ? 'p' : 'e'}/${encodeURIComponent(id)}`
+  const prefix = type === 'post' ? 'p' : type === 'place' ? 'b' : 'e'
+  const pageUrl = `${SITE}/${prefix}/${encodeURIComponent(id)}`
 
   let title = DEFAULT_TITLE
   let desc = DEFAULT_DESC
@@ -46,7 +49,7 @@ export default async function handler(req, res) {
   if (id) {
     try {
       const { db } = getAdmin()
-      const collection = type === 'post' ? 'placePosts' : 'events'
+      const collection = type === 'post' ? 'placePosts' : type === 'place' ? 'places' : 'events'
       const snap = await db.collection(collection).doc(id).get()
       if (snap.exists) {
         const d = snap.data()
@@ -55,6 +58,12 @@ export default async function handler(req, res) {
           desc = d.caption || (d.placeName ? `At ${d.placeName} — FUTA Nav` : DEFAULT_DESC)
           const first = Array.isArray(d.images) ? d.images[0] : ''
           if (first) image = absUrl(first)
+        } else if (type === 'place') {
+          title = d.name ? `${d.name} | FUTA Nav` : DEFAULT_TITLE
+          desc =
+            d.tagline ||
+            (d.category ? `${d.category[0].toUpperCase()}${d.category.slice(1)} on FUTA Nav` : DEFAULT_DESC)
+          if (d.coverUrl || d.logoUrl) image = absUrl(d.coverUrl || d.logoUrl)
         } else {
           title = d.title ? `${d.title} | FUTA Nav` : DEFAULT_TITLE
           desc = d.details || d.locationNote || DEFAULT_DESC
