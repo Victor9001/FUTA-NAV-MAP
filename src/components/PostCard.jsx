@@ -4,6 +4,7 @@ import ImageCarousel from './ImageCarousel'
 import ShareButton from './ShareButton'
 import { DETAIL_LABELS } from '../data/postTemplates'
 import { formatPrice } from '../utils/price'
+import { linkify } from '../utils/linkify'
 
 const CHIP_KEYS = ['serves', 'availability', 'guests', 'condition', 'when']
 const LINE_KEYS = ['ingredients', 'amenities', 'note']
@@ -93,13 +94,13 @@ export default function PostCard({ post, hideHeader, children }) {
           <span className="block text-xs uppercase tracking-wide text-white/40">
             {DETAIL_LABELS[k]}
           </span>
-          {details[k]}
+          {linkify(details[k])}
         </p>
       ))}
 
       {post.caption && (
         <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-white/80">
-          {post.caption}
+          {linkify(post.caption)}
         </p>
       )}
 
