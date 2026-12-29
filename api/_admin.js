@@ -6,7 +6,7 @@
  * named with a leading underscore so Vercel does not treat it as a
  * route; it is only imported by api/*.js functions.
  */
-import { initializeApp, cert, getApps } from 'firebase-admin/app'
+import { initializeApp, cert, getApps, getApp } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
 import { getMessaging } from 'firebase-admin/messaging'
@@ -19,7 +19,13 @@ export function getAdmin() {
   }
   return {
     auth: getAuth(),
-    db: getFirestore(),
+    // The project's Firestore database is literally named "default",
+    // not "(default)", so the Admin SDK must be told the name —
+    // getFirestore() with no database id reads the "(default)"
+    // database, which does not exist, and every lookup silently
+    // returns "not found" (link previews fell back to the generic
+    // image; the push sender would find no tokens).
+    db: getFirestore(getApp(), 'default'),
     messaging: getMessaging(),
   }
 }

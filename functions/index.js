@@ -24,9 +24,13 @@ const { initializeApp } = require('firebase-admin/app')
 const { getFirestore, FieldValue } = require('firebase-admin/firestore')
 const { getMessaging } = require('firebase-admin/messaging')
 
-initializeApp()
+const app = initializeApp()
 
-const db = getFirestore()
+// The project's Firestore database is literally named "default",
+// not "(default)" — getFirestore() with no database id reads the
+// "(default)" database, which does not exist, so every lookup
+// silently returns "not found".
+const db = getFirestore(app, 'default')
 const messaging = getMessaging()
 
 async function createNotificationDoc(type, refId, title, body, link) {
