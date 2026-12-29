@@ -21,8 +21,8 @@ const BUTTON_LABELS = {
   hotel: 'Book now',
   resort: 'Book now',
   shop: 'Buy now',
-  church: 'Ask now',
-  mosque: 'Ask now',
+  church: 'Join now',
+  mosque: 'Join now',
   other: 'Chat now',
 }
 
