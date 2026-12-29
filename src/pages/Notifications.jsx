@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { X } from 'lucide-react'
 import {
   arrayUnion,
   collection,
@@ -29,6 +30,7 @@ function fmtWhen(ts) {
 
 export default function Notifications() {
   const { currentUser } = useAuth()
+  const navigate = useNavigate()
   const uid = currentUser ? currentUser.uid : null
   const [items, setItems] = useState([])
   const [status, setStatus] = useState('loading')
@@ -58,6 +60,11 @@ export default function Notifications() {
 
   const unread = items.filter((n) => (uid ? !(n.readBy || []).includes(uid) : true))
   const unreadCount = unread.length
+
+  function handleClose() {
+    if (window.history.length > 1) navigate(-1)
+    else navigate('/')
+  }
 
   async function markRead(n) {
     if (!uid || (n.readBy || []).includes(uid)) return
@@ -107,15 +114,25 @@ export default function Notifications() {
             New events and Discover posts show up here when they are approved.
           </p>
         </div>
-        {uid && unreadCount > 0 && (
+        <div className="flex shrink-0 items-start gap-2">
+          {uid && unreadCount > 0 && (
+            <button
+              type="button"
+              onClick={markAllRead}
+              className="rounded-lg border border-white/10 px-3 py-1.5 text-sm text-futa-400 hover:text-white"
+            >
+              Mark all read
+            </button>
+          )}
           <button
             type="button"
-            onClick={markAllRead}
-            className="shrink-0 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-futa-400 hover:text-white"
+            onClick={handleClose}
+            aria-label="Close notifications"
+            className="rounded-full p-2 text-white/70 transition hover:bg-white/10 hover:text-white"
           >
-            Mark all read
+            <X className="h-5 w-5" />
           </button>
-        )}
+        </div>
       </div>
 
       <section className="mt-6 rounded-xl border border-white/10 p-4">
