@@ -180,9 +180,8 @@ const isOwner = Boolean(currentUser) && currentUser.uid === place.id
     <div className="mx-auto max-w-2xl pb-16">
       {back}
 
-      <div className="relative mt-3 h-44 w-full overflow-hidden rounded-2xl bg-gradient-to-br from-futa-400/20 to-black sm:h-48">
+      <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-futa-400/20 to-black sm:h-48">
         <Banner url={place.coverUrl} />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
       </div>
 
       <div className="flex items-start justify-between px-6">
@@ -212,7 +211,7 @@ const isOwner = Boolean(currentUser) && currentUser.uid === place.id
       </div>
 
       <div className="px-6">
-        <h1 className="mt-3 flex items-center gap-1.5 text-xl font-bold">
+        <h1 className="mt-3 flex items-center gap-1.5 text-2xl font-extrabold">
           <span className="min-w-0">{place.name}</span>
           {approved && (
             <BadgeCheck aria-label="Approved by FUTA Nav" className="h-5 w-5 shrink-0 text-futa-400" />
