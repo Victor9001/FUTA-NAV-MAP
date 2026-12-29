@@ -13,6 +13,7 @@ import { db } from '../firestore'
 import { useAuth } from '../context/AuthContext'
 import { withTimeout } from '../utils/withTimeout'
 import PostCard from './PostCard'
+import { notifyPublish, postNotification } from '../utils/notifications'
 
 const ADMIN_UID = import.meta.env.VITE_ADMIN_UID
 
@@ -44,6 +45,12 @@ export default function PostsAdmin() {
     setMsg('')
     try {
       await withTimeout(updateDoc(doc(db, 'placePosts', id), { status: next }))
+      if (next === 'approved') {
+        // Published: notify everyone. Best-effort — a notification
+        // failure must never undo the approval.
+        const post = items.find((p) => p.id === id)
+        if (post) await notifyPublish(postNotification(post))
+      }
       await load()
       window.dispatchEvent(new Event('places:refresh'))
     } catch (err) {
