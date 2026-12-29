@@ -19,6 +19,7 @@ import { useAuth } from '../context/AuthContext'
 import { withTimeout } from '../utils/withTimeout'
 import ShareButton from '../components/ShareButton'
 import { uploadEventImage, checkPhoto } from '../utils/uploadImage'
+import { eventNotification, notifyPublish } from '../utils/notifications'
 
 const MapPicker = lazy(() => import('../components/MapPicker'))
 
@@ -273,6 +274,12 @@ async function pickPhoto(file, input) {
   async function review(id, next) {
     try {
       await updateDoc(doc(db, 'events', id), { status: next })
+      if (next === 'approved') {
+        // Published: notify everyone. Best-effort — a notification
+        // failure must never undo the approval.
+        const ev = pending.find((e) => e.id === id) || approved.find((e) => e.id === id)
+        if (ev) await notifyPublish(eventNotification({ ...ev, id }))
+      }
       await load()
     } catch (err) {
       console.error('Event review failed:', err)

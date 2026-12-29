@@ -14,6 +14,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import AuthModal from './AuthModal'
 import AnchorLogo from './AnchorLogo'
+import NotificationBell from './NotificationBell'
 
 const links = [
   { label: 'Map', to: '/#map', icon: MapIcon, isActive: (p) => p === '/' },
@@ -67,15 +68,18 @@ export default function Navbar() {
             <span className="font-medium">FUTA Nav</span>
           </div>
 
-          {/* Phones: just show who is signed in. Navigation is at the bottom. */}
-          {currentUser && (
-            <span className="max-w-[10rem] truncate text-xs text-futa-400 sm:hidden">
-              {firstName}
-            </span>
-          )}
+          <div className="flex items-center gap-1">
+            <NotificationBell />
 
-          {/* Larger screens: the same links as before */}
-          <ul className="hidden items-center gap-6 text-sm text-white/70 sm:flex">
+            {/* Phones: just show who is signed in. Navigation is at the bottom. */}
+            {currentUser && (
+              <span className="max-w-[10rem] truncate text-xs text-futa-400 sm:hidden">
+                {firstName}
+              </span>
+            )}
+
+            {/* Larger screens: the same links as before */}
+            <ul className="hidden items-center gap-6 text-sm text-white/70 sm:flex">
             {navLinks.map((link) => (
               <li key={link.label}>
                 <Link to={link.to} className="transition hover:text-white">
@@ -102,6 +106,7 @@ export default function Navbar() {
               </li>
             )}
           </ul>
+          </div>
         </nav>
       </header>
 
