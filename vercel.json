@@ -23,6 +23,17 @@
       ],
       "destination": "/api/og?type=post&id=:id"
     },
+    {
+      "source": "/b/:id",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": ".*(bot|Bot|WhatsApp|whatsapp|Telegram|telegram|facebookexternalhit|pinterest|crawl|spider).*"
+        }
+      ],
+      "destination": "/api/og?type=place&id=:id"
+    },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "headers": [
