@@ -4,8 +4,8 @@
   "version": "0.0.1",
   "type": "module",
   "scripts": {
-    "dev": "node init && node initiate && node initiate && node initiate && node initiate && vite",
-    "build": "node init && node initiate && node initiate && node initiate && node initiate && vite build",
+    "dev": "vite",
+    "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
