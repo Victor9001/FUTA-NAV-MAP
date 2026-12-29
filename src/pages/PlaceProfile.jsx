@@ -179,8 +179,9 @@ const isOwner = Boolean(currentUser) && currentUser.uid === place.id
     <div className="mx-auto max-w-2xl pb-16">
       {back}
 
-      <div className="mt-3 h-36 w-full overflow-hidden bg-gradient-to-br from-futa-400/20 to-black sm:rounded-lg">
+      <div className="relative mt-3 h-44 w-full overflow-hidden rounded-2xl bg-gradient-to-br from-futa-400/20 to-black sm:h-48">
         <Banner url={place.coverUrl} />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
       </div>
 
       <div className="flex items-start justify-between px-6">
@@ -279,7 +280,7 @@ const isOwner = Boolean(currentUser) && currentUser.uid === place.id
         />
       )}
 
-      <div role="tablist" className="mt-5 flex border-b border-white/10">
+      <div role="tablist" className="mt-5 flex gap-1 rounded-full bg-white/5 p-1">
         {tabs.map((t) => (
           <button
             key={t[0]}
@@ -288,8 +289,8 @@ const isOwner = Boolean(currentUser) && currentUser.uid === place.id
             aria-selected={tab === t[0]}
             onClick={() => setTab(t[0])}
             className={
-              'flex-1 border-b-2 py-3 text-center text-sm font-medium ' +
-              (tab === t[0] ? 'border-futa-400 text-white' : 'border-transparent text-white/50')
+              'flex-1 rounded-full py-2.5 text-center text-sm font-semibold transition ' +
+              (tab === t[0] ? 'bg-futa-400 text-ink' : 'text-white/60')
             }
           >
             {t[1]}
@@ -309,7 +310,14 @@ const isOwner = Boolean(currentUser) && currentUser.uid === place.id
           </div>
         )}
 
-        {tab === 'menu' && <ProfileMenu items={items} category={place.category} />}
+        {tab === 'menu' && (
+          <ProfileMenu
+            items={items}
+            category={place.category}
+            whatsapp={isOwner ? undefined : place.whatsapp}
+            businessName={place.name}
+          />
+        )}
 
         {tab === 'about' && (
           <div className="space-y-5 py-5">
