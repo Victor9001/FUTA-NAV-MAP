@@ -9,6 +9,12 @@ billing account on the Firebase project, and this project has none.
 This way needs no billing: Vercel runs the function and FCM sending is
 free.
 
+`api/og.js` is the link-preview function: crawlers asking for
+`/e/:id` or `/p/:id` are rewritten to it (see `vercel.json`), and it
+returns a page whose Open Graph tags carry that post's own photo,
+title and description, so shares show the post's image instead of the
+generic webapp image. It uses the same service-account env var.
+
 ## Setup (Victor — do this once)
 
 1. **Service account key** — Firebase console > Project settings >
