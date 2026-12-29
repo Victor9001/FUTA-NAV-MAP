@@ -112,10 +112,6 @@ const { currentUser } = useAuth()
           if (!alive) return
           const menuItems = mn.docs.map((d) => ({ id: d.id, ...d.data() }))
           setItems(menuItems)
-          // The showcase (menu / rooms / products / services) is the
-          // first thing a visitor sees when the business has one —
-          // the posts feed stays as its own tab for promos and news.
-          if (menuItems.length > 0) setTab((prev) => (prev === 'posts' ? 'menu' : prev))
         } catch (err) {
           console.error('Menu load failed:', err)
         }
@@ -167,12 +163,12 @@ const { currentUser } = useAuth()
 const isOwner = Boolean(currentUser) && currentUser.uid === place.id
   const since = joined(place.createdAt)
   const waText = encodeURIComponent('Hello ' + place.name + ', I found you on FUTA Nav.')
-  // The showcase tab comes first when the business has anything
-  // listed, so visitors see what it offers before the recent posts.
-  // With nothing listed there is no showcase tab and Posts stays first.
+  // Posts come first, then the showcase (menu / rooms / products /
+  // services), then About. The showcase tab only exists when the
+  // business has something listed.
   const tabs = []
-  if (items.length > 0) tabs.push(['menu', menuTitle(place.category)])
   tabs.push(['posts', 'Posts'])
+  if (items.length > 0) tabs.push(['menu', menuTitle(place.category)])
   tabs.push(['about', 'About'])
 
   return (
