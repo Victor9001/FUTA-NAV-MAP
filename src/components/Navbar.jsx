@@ -36,6 +36,9 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const { pathname } = useLocation()
   const isAdmin = Boolean(ADMIN_UID) && currentUser?.uid === ADMIN_UID
+  // On a business page the cover is the first thing on screen, like an
+  // X profile — no app header above it. The bottom navigation stays.
+  const isPlacePage = pathname.startsWith('/b/')
   const navLinks = isAdmin ? [...links, adminLink] : links
 
   const barLinks = links.filter((l) => l.label === 'Map' || l.label === 'Feed')
@@ -60,7 +63,9 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Top bar: logo on every screen, full links on larger screens */}
+      {/* Top bar: logo on every screen, full links on larger screens.
+          Hidden on business pages so the cover is first, like X. */}
+      {!isPlacePage && (
       <header className="sticky top-0 z-10 border-b border-white/10 bg-ink/90 backdrop-blur">
         <nav className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-2">
@@ -109,6 +114,7 @@ export default function Navbar() {
           </div>
         </nav>
       </header>
+      )}
 
       {/* Phones only: bottom icon navigation.
           It sits OUTSIDE the header on purpose. The header uses backdrop-blur,

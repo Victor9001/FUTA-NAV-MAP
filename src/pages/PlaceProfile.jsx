@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, BadgeCheck, Calendar, Clock, MapPin, Navigation, Phone } from 'lucide-react'
+import { ArrowLeft, BadgeCheck, Calendar, Clock, MapPin } from 'lucide-react'
 import { collection, doc, getDoc, getDocs, limit, orderBy, query, where } from 'firebase/firestore'
 import { db } from '../firestore'
 import { withTimeout } from '../utils/withTimeout'
 import PostCard from '../components/PostCard'
+import PostForm from '../components/PostForm'
 import ProfileMenu from '../components/ProfileMenu'
 import ShareButton from '../components/ShareButton'
 import ProfileEditor from '../components/ProfileEditor'
@@ -20,9 +21,6 @@ const CAT = {
   shop: 'Shop',
   other: 'Place',
 }
-
-const ROUND =
-  'flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white/80'
 
 function ms(ts) {
   try {
@@ -68,6 +66,8 @@ export default function PlaceProfile() {
   const [tab, setTab] = useState('posts')
   const [status, setStatus] = useState('loading')
 const [editing, setEditing] = useState(false)
+const [editingPost, setEditingPost] = useState(null)
+const [msg, setMsg] = useState('')
 const { currentUser } = useAuth()
 
   useEffect(() => {
@@ -178,36 +178,23 @@ const isOwner = Boolean(currentUser) && currentUser.uid === place.id
 
   return (
     <div className="mx-auto max-w-2xl pb-16">
-      {back}
-
       <div className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-futa-400/20 to-black sm:h-48">
         <Banner url={place.coverUrl} />
+        <Link
+          to="/events?tab=places"
+          aria-label="Back to Discover"
+          className="absolute left-3 top-3 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white"
+        >
+          <ArrowLeft className="h-5 w-5" />
+        </Link>
       </div>
 
-      <div className="flex items-start justify-between px-6">
+      <div className="px-6">
         <img
           src={place.logoUrl}
           alt=""
-          className="-mt-16 h-32 w-32 rounded-full border-4 border-black bg-black object-cover"
+          className="relative z-10 -mt-16 h-32 w-32 rounded-full border-4 border-black bg-black object-cover"
         />
-        <div className="flex items-center gap-2 pt-3">
-          <Link to={'/?lat=' + place.lat + '&lng=' + place.lng} aria-label="Get directions" className={ROUND}>
-            <Navigation className="h-5 w-5" />
-          </Link>
-          {place.whatsapp && (
-            <a href={'tel:+' + place.whatsapp} aria-label="Call" className={ROUND}>
-              <Phone className="h-5 w-5" />
-            </a>
-          )}
-          {approved && (
-            <ShareButton
-              round
-              path={'/b/' + place.id}
-              title={place.name}
-              text={place.name + ' on FUTA Nav'}
-            />
-          )}
-        </div>
       </div>
 
       <div className="px-6">
@@ -228,10 +215,13 @@ const isOwner = Boolean(currentUser) && currentUser.uid === place.id
         )}
 
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/50">
-          <span className="inline-flex items-center gap-1">
+          <Link
+            to={'/?lat=' + place.lat + '&lng=' + place.lng}
+            className="inline-flex items-center gap-1 hover:text-white"
+          >
             <MapPin className="h-4 w-4 shrink-0" />
             {place.locationNote}
-          </span>
+          </Link>
           {place.hours && (
             <span className="inline-flex items-center gap-1">
               <Clock className="h-4 w-4 shrink-0" />
@@ -246,29 +236,38 @@ const isOwner = Boolean(currentUser) && currentUser.uid === place.id
           )}
         </div>
 
-        {place.whatsapp && (
-          <a
-            href={'https://wa.me/' + place.whatsapp + '?text=' + waText}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={'mt-4 block w-full rounded-full bg-futa-400 py-2.5 text-center text-sm font-semibold text-ink' + (isOwner ? ' hidden' : '')}
-          >
-            Chat on WhatsApp
-          </a>
-        )}
+        <div className="mt-4 flex gap-2">
+          {approved && (
+            <ShareButton
+              label="Share"
+              path={'/b/' + place.id}
+              title={place.name}
+              text={place.name + ' on FUTA Nav'}
+            />
+          )}
+          {isOwner ? (
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className="flex-1 rounded-full border border-white/30 py-2.5 text-center text-sm font-semibold"
+            >
+              Edit profile
+            </button>
+          ) : (
+            place.whatsapp && (
+              <a
+                href={'https://wa.me/' + place.whatsapp + '?text=' + waText}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 rounded-full bg-futa-400 py-2.5 text-center text-sm font-semibold text-ink"
+              >
+                Chat on WhatsApp
+              </a>
+            )
+          )}
+        </div>
       </div>
 
-      {isOwner && (
-        <div className="px-6 pt-4">
-          <button
-            type="button"
-            onClick={() => setEditing(true)}
-            className="w-full rounded-full border border-white/30 py-2.5 text-center text-sm font-semibold"
-          >
-            Edit profile
-          </button>
-        </div>
-      )}
       {editing && (
         <ProfileEditor
           place={place}
@@ -301,10 +300,40 @@ const isOwner = Boolean(currentUser) && currentUser.uid === place.id
       <div className="px-6">
         {tab === 'posts' && (
           <div className="pt-2">
-            {posts.length === 0 && <p className="py-6 text-sm text-white/50">No posts yet.</p>}
+            {msg && (
+              <p role="status" className="py-2 text-sm text-white/70">{msg}</p>
+            )}
+            {editingPost && (
+              <div className="pt-2">
+                <PostForm
+                  place={place}
+                  post={editingPost}
+                  onDone={(message) => {
+                    const edited = editingPost
+                    setEditingPost(null)
+                    setPosts((list) => list.filter((p) => p.id !== edited.id))
+                    setMsg(message || 'Saved. Your post is waiting for approval again.')
+                  }}
+                />
+              </div>
+            )}
+            {posts.length === 0 && !editingPost && <p className="py-6 text-sm text-white/50">No posts yet.</p>}
             {posts.map((p) => (
               <div key={p.id} className="pt-4">
-                <PostCard post={p} hideHeader />
+                <PostCard post={p} hideHeader>
+                  {isOwner && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMsg('')
+                        setEditingPost(p)
+                      }}
+                      className="mt-3 rounded-full border border-white/20 px-4 py-1.5 text-sm"
+                    >
+                      Edit
+                    </button>
+                  )}
+                </PostCard>
               </div>
             ))}
           </div>
